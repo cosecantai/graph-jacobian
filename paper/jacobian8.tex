@@ -1,0 +1,1122 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\Jac}{Jac}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Ch}[2]{\Gamma_{#1}^{#2}}
+\newcommand{\iv}[1]{[\,#1\,]}
+
+\tikzset{vx/.style={circle,fill=black,inner sep=1.6pt},
+         sx/.style={circle,draw=black,fill=white,inner sep=1.6pt}}
+
+\title[Jacobians of simple graphs of exponent dividing eight]{Jacobians of simple graphs of exponent dividing eight}
+
+\author{Sidhartha Mani}
+\author{Pranjal Mittal}
+\address{Coresource AI, Inc., San Francisco, CA, USA}
+\email[S. Mani]{sid@coresource.ai}
+\email[P. Mittal]{pranjal@coresource.ai}
+
+\subjclass[2020]{05C50, 05C40, 20K01}
+\keywords{Jacobian of a graph, critical group, sandpile group, graph Laplacian, simple graph}
+
+\begin{document}
+
+\begin{abstract}
+We determine all finite connected simple graphs whose Jacobian is annihilated by $8$: these
+are the graphs each of whose blocks is an edge, a cycle of length $4$ or $8$, the complete
+graph $K_8$, one of two subdivisions of $K_4$, or a member of three infinite families of
+chains of complete bipartite graphs $K_{2,2}$. As a consequence, for integers $h,a,u\ge0$
+the group $(\Z/8\Z)^h\times(\Z/4\Z)^a\times(\Z/2\Z)^u$ is the Jacobian of a simple graph
+if and only if $u\le 2h$ and $u\ne 2h-1$. This answers, for groups of exponent dividing
+$8$, the question of Gaudet, Jensen, Ranganathan, Wawrykow and Weisman of which finite
+abelian groups are Jacobians of simple graphs. The proof studies the matrix
+$8L_v^{-1}$, where $L_v$ is a reduced Laplacian; it is integral exactly when the
+Jacobian is annihilated by $8$, and its entries are integer-valued potentials whose
+arithmetic determines the graph.
+All results of the paper have been formalized and checked in the Lean~4 proof
+assistant with the Mathlib library~\cite{Jac8Lean}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $G$ be a finite connected graph with Laplacian $L$. The \emph{Jacobian} $\Jac(G)$ of
+$G$, also called its critical group or sandpile group, is the torsion subgroup of the
+cokernel of $L$ over the integers. It is a finite abelian group whose order is the number
+of spanning trees of $G$; see \cite{BHN97,Big99,BN07,Lor08}. We write $\Z/n$ for
+$\Z/n\Z$.
+
+Every finite abelian group is the Jacobian of a graph with multiple edges. For simple
+graphs the situation is different. Since the cycle $C_n$ has Jacobian $\Z/n$ for
+$n\ge3$ and Jacobians are multiplicative over one-point unions, every direct sum of
+cyclic groups of order at least $3$ is the Jacobian of a simple graph, and the difficulty
+lies in the factors $\Z/2$. Gaudet, Jensen, Ranganathan, Wawrykow and Weisman
+\cite{GJRWW18} asked:
+
+\begin{quote}
+\emph{Which finite abelian groups occur as the Jacobian of a simple graph?}
+\end{quote}
+
+They proved that $(\Z/2)^k$ is not the Jacobian of a simple graph for any $k\ge1$
+\cite[Theorem~5]{GJRWW18}, and that for every finite abelian group $H$ there is a number
+$k_H$ such that $(\Z/2)^k\times H$ is not the Jacobian of a simple graph for any $k>k_H$
+\cite[Theorem~6]{GJRWW18}. They also found by a computer search that $\Z/2\times\Z/4$,
+$(\Z/2)^2\times\Z/4$ and $\Z/2\times(\Z/4)^2$ are not Jacobians of simple graphs
+\cite[Proposition~35]{GJRWW18}.
+
+In this paper we answer the question for all groups annihilated by $8$. In fact we
+determine all the graphs. Throughout, \emph{graph} means finite simple undirected graph.
+A \emph{block} of a connected graph is a maximal connected subgraph without a cut vertex;
+a block is either a single edge or a $2$-connected graph on at least three vertices, and
+a graph with one vertex has no blocks.
+
+The following graphs appear in the statement; see Figure~\ref{fig:graphs}. We write $C_n$
+for the cycle of length $n$, $K_n$ for the complete graph and $K_{s,t}$ for the complete
+bipartite graph.
+\begin{itemize}
+\item $D$ is the graph obtained from $K_4$ by subdividing every edge once. It has $10$
+vertices and $12$ edges.
+\item $F$ is the graph obtained from $K_4$ by subdividing each of two disjoint edges
+twice. It has $8$ vertices and $10$ edges.
+\item For $m\ge2$ and $e\in\{0,1,2\}$, the \emph{chain} $\Ch{m}{e}$ has $2m$ vertices
+$x_1,y_1,\dots,x_m,y_m$. The pairs $\Lambda_i=\{x_i,y_i\}$ are its \emph{layers}. Its
+edges are the four edges between $\Lambda_i$ and $\Lambda_{i+1}$ for $1\le i<m$, together
+with the edge $x_1y_1$ if $e\ge1$ and the edge $x_my_m$ if $e=2$.
+\end{itemize}
+Thus $\Ch{2}{0}=C_4$, $\Ch{2}{1}$ is $K_4$ minus an edge, $\Ch{2}{2}=K_4$ and
+$\Ch{3}{0}=K_{2,4}$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.92]
+% D
+\begin{scope}
+\coordinate (a) at (90:1.5); \coordinate (b) at (210:1.5); \coordinate (c) at (330:1.5);
+\coordinate (o) at (0,0);
+\draw (a)--(b)--(c)--(a) (o)--(a) (o)--(b) (o)--(c);
+\foreach \p in {a,b,c,o} \node[vx] at (\p) {};
+\foreach \p/\q in {a/b,b/c,c/a,o/a,o/b,o/c} \node[sx] at ($(\p)!0.5!(\q)$) {};
+\node at (0,-1.45) {$D$};
+\end{scope}
+% F
+\begin{scope}[xshift=4.3cm]
+\coordinate (l) at (-1.5,0); \coordinate (r) at (1.5,0);
+\coordinate (t) at (0,1.1); \coordinate (u) at (0,-1.1);
+\draw (l)--(t)--(r)--(u)--(l);
+\draw (l)--(r);
+\draw (t) .. controls (2.9,2.0) and (2.9,-2.0) .. (u)
+  node[sx,pos=0.36] {} node[sx,pos=0.64] {};
+\foreach \p in {l,r,t,u} \node[vx] at (\p) {};
+\node[sx] at (-0.5,0) {}; \node[sx] at (0.5,0) {};
+\node at (0,-1.45) {$F$};
+\end{scope}
+% chain
+\begin{scope}[xshift=8.2cm]
+\foreach \i in {0,1,2,4} {
+  \coordinate (x\i) at (\i*1.15,0.6); \coordinate (y\i) at (\i*1.15,-0.6); }
+\foreach \i/\j in {0/1,1/2} \draw (x\i)--(x\j) (x\i)--(y\j) (y\i)--(x\j) (y\i)--(y\j);
+\draw (x2)--++(0.45,0) (x2)--++(0.45,-0.47) (y2)--++(0.45,0) (y2)--++(0.45,0.47);
+\draw (x4)--++(-0.45,0) (x4)--++(-0.45,-0.47) (y4)--++(-0.45,0) (y4)--++(-0.45,0.47);
+\node at (3.45,0) {$\cdots$};
+\draw[dashed] (x0)--(y0) (x4)--(y4);
+\foreach \i in {0,1,2,4} { \node[vx] at (x\i) {}; \node[vx] at (y\i) {}; }
+\node[above] at (x0) {\small $x_1$}; \node[below] at (y0) {\small $y_1$};
+\node[above] at (x4) {\small $x_m$}; \node[below] at (y4) {\small $y_m$};
+\node at (2.3,-1.45) {$\Ch{m}{e}$};
+\end{scope}
+\end{tikzpicture}
+\caption{The graphs $D$ and $F$ (white vertices are the subdivision vertices) and the
+chain $\Ch{m}{e}$; of the two dashed edges, $e$ are present.}
+\label{fig:graphs}
+\end{figure}
+
+\begin{theorem}\label{thm:graphs}
+Let $G$ be a finite connected simple graph. Then $8\Jac(G)=0$ if and only if every block
+of $G$ is one of the following graphs:
+\[
+K_2,\qquad C_4,\qquad C_8,\qquad K_8,\qquad D,\qquad F,\qquad \Ch{m}{e}\ \
+(m\ge2,\ e\in\{0,1,2\}).
+\]
+The Jacobian of $G$ is the direct sum of the Jacobians of its blocks, and these are given
+in Table~\ref{tab:jac}.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llc}
+\toprule
+Block & Jacobian & $2h-u$ \\
+\midrule
+$K_2$ & $0$ & $0$ \\
+$C_4$ & $\Z/4$ & $0$ \\
+$C_8$ & $\Z/8$ & $2$ \\
+$K_8$ & $(\Z/8)^6$ & $12$ \\
+$D$ & $\Z/2\times(\Z/8)^2$ & $3$ \\
+$F$ & $(\Z/8)^2$ & $4$ \\
+$\Ch{m}{0}$, $m$ even & $\Z/4\times(\Z/8)^{m-2}$ & $2m-4$ \\
+$\Ch{m}{0}$, $m$ odd & $(\Z/2)^2\times(\Z/8)^{m-2}$ & $2m-6$ \\
+$\Ch{m}{1}$ & $(\Z/8)^{m-1}$ & $2m-2$ \\
+$\Ch{m}{2}$, $m$ even & $(\Z/4)^2\times(\Z/8)^{m-2}$ & $2m-4$ \\
+$\Ch{m}{2}$, $m$ odd & $\Z/2\times(\Z/8)^{m-1}$ & $2m-3$ \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The blocks whose Jacobian is annihilated by $8$. In the last column $h$ and $u$
+are the numbers of factors $\Z/8$ and $\Z/2$.}
+\label{tab:jac}
+\end{table}
+
+\begin{theorem}\label{thm:groups}
+Let $h,a,u\ge0$ be integers. The group
+\[
+(\Z/8)^h\times(\Z/4)^a\times(\Z/2)^u
+\]
+is the Jacobian of a finite connected simple graph if and only if
+\[
+u\le 2h\qquad\text{and}\qquad u\ne 2h-1 .
+\]
+\end{theorem}
+
+For $h=0$ the condition reads $u=0$. For $h=1,2,3$ the admissible values of $u$ are
+$\{0,2\}$, $\{0,1,2,4\}$ and $\{0,1,2,3,4,6\}$, respectively. There is no condition on $a$.
+
+\begin{corollary}\label{cor:known}
+\begin{enumerate}
+\item[(a)] For $a\ge0$ and $u\ge1$ the group $(\Z/4)^a\times(\Z/2)^u$ is not the
+Jacobian of a simple graph.
+\item[(b)] Let $H=(\Z/8)^h\times(\Z/4)^a$. Then $(\Z/2)^k\times H$ is the Jacobian of a
+simple graph if and only if $k\le 2h$ and $k\ne 2h-1$. In particular the least number
+$k_H$ with the property of \cite[Theorem~6]{GJRWW18} is $k_H=2h$.
+\end{enumerate}
+\end{corollary}
+
+Part~(a) contains \cite[Theorem~5]{GJRWW18} and the three groups of
+\cite[Proposition~35]{GJRWW18}.
+
+The chains $\Ch{m}{1}$ are $2$-connected and have Jacobian $(\Z/8)^{m-1}$. Hence
+$2$-connected graphs can have Jacobian $(\Z/8)^k$ with $k$ arbitrarily large, in contrast
+with \cite[Conjecture~36]{GJRWW18}. This was observed by Nifa \cite{Nif26}, who
+constructed for every $r\ge1$ a $2$-connected simple planar graph with $2r+2$ vertices,
+$4r+1$ edges and Jacobian $(\Z/8)^r$; the graph $\Ch{r+1}{1}$ has these parameters.
+
+\subsection*{Method}
+Let $v$ be a vertex of $G$ and $L_v$ the Laplacian with the row and column of $v$ deleted.
+The Jacobian is annihilated by $8$ exactly when the matrix $H=8L_v^{-1}$ is integral. The
+column of $H$ at a vertex $i$ is the potential of the electrical network $G$, with unit
+resistances, when a current of $8$ enters at $i$ and leaves at $v$. By the maximum
+principle these integer potentials take few values, and they sum to $8$ over the
+neighbours $i$ of $v$. In a $2$-connected graph this bounds the degree of $v$ by $7$ and
+leaves finitely many possibilities for the matrix $M$ of potentials among the neighbours
+of $v$. We then use that $H$ is integral also at pairs of vertices lying in different
+components of the graph that remains when $v$ and its neighbours are deleted. Together
+with the harmonic measure of these components this determines the graph: it has maximum
+degree at most $4$ unless it is $K_8$, at maximum degree $4$ it is a chain, and at maximum
+degree $3$ it is one of four graphs.
+
+It is essential that the whole group is annihilated by $8$, and not only its $2$-primary
+part; see Remark~\ref{rem:odd}.
+
+\subsection*{Formalization}
+All statements of this paper are formalized in Lean~4 (version 4.36.0) using
+Mathlib, and the formalization is available at~\cite{Jac8Lean}. The proofs contain no
+\texttt{sorry} and no \texttt{native\_decide}, and the main theorems depend only on the
+standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+Theorem~\ref{thm:graphs} is \texttt{Jac8.exponent\_eight\_iff} and
+Theorem~\ref{thm:groups} is \texttt{Jac8.jacobian\_groups}. The definitions of the
+Jacobian, of blocks and of the graphs $D$, $F$ and $\Ch{m}{e}$ used there agree with
+those of Section~\ref{sec:prelim}.
+
+\subsection*{Organization}
+Section~\ref{sec:prelim} contains the preliminaries. Section~\ref{sec:list} computes the
+Jacobians of Table~\ref{tab:jac}. Sections~\ref{sec:potentials} and~\ref{sec:boundary}
+study the matrix $H$ at a vertex of maximum degree, and Sections~\ref{sec:four}
+and~\ref{sec:three} treat maximum degree four and three. Section~\ref{sec:proofs} contains
+the proofs of the theorems.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{The Jacobian}
+Let $G$ be a connected graph with vertex set $V$ and $n=|V|$. We write $x\sim y$ if $x$
+and $y$ are adjacent, $N(x)$ for the set of neighbours of $x$ and $\deg(x)=|N(x)|$. For a
+statement $S$ we put $\iv{S}=1$ if $S$ holds and $\iv{S}=0$ otherwise. Let $e_x$,
+$x\in V$, be the standard basis of $\Z^V$ and $\one$ the all-ones vector. The Laplacian
+$L$ of $G$ acts on $z\in\R^V$ by
+\[
+(Lz)(x)=\sum_{y\sim x}\bigl(z(x)-z(y)\bigr).
+\]
+It is symmetric, $L\one=0$, and $z\T Lz=\sum_{xy\in E}(z(x)-z(y))^2$, so that the kernel
+of $L$ is spanned by $\one$. A function $z$ is \emph{harmonic} at $x$ if $(Lz)(x)=0$,
+that is, if $z(x)$ is the average of $z$ over $N(x)$.
+
+Fix $v\in V$ and let $L_v$ be the matrix obtained from $L$ by deleting the row and the
+column of $v$. It is positive definite. The Jacobian of $G$ is
+\[
+\Jac(G)=\Z^{V\setminus v}/L_v\Z^{V\setminus v}\;\cong\;\Z^V_0/L\Z^V ,
+\]
+where $\Z^V_0$ is the group of integer vectors with coordinate sum $0$; the isomorphism
+forgets the coordinate of $v$. In particular $\Jac(G)$ does not depend on $v$, it is
+generated by the classes of the vectors $e_p-e_q$, and by the matrix-tree theorem its
+order $\det L_v$ is the number $\tau(G)$ of spanning trees of $G$.
+
+Reading the columns of $L_v$ as relations, we see that $\Jac(G)$ is the abelian group
+with generators $g_x$, $x\in V$, and relations
+\begin{equation}\label{eq:pres}
+g_v=0,\qquad \deg(x)\,g_x=\sum_{y\sim x}g_y\quad(x\ne v).
+\end{equation}
+
+\begin{lemma}\label{lem:blocks}
+The Jacobian of a connected graph is the direct sum of the Jacobians of its blocks, and
+$\Jac(K_2)=0$.
+\end{lemma}
+
+\begin{proof}
+Let $G$ be the union of two connected graphs $G_1$ and $G_2$ with exactly one common
+vertex $v$. Then $L_v$ is the direct sum of the reduced Laplacians of $G_1$ and $G_2$ at
+$v$, so $\Jac(G)\cong\Jac(G_1)\oplus\Jac(G_2)$. A connected graph with more than one block
+is such a union, the blocks of $G$ being the blocks of $G_1$ and those of $G_2$; the lemma
+follows by induction on the number of blocks.
+\end{proof}
+
+\subsection{Groups annihilated by \texorpdfstring{$8$}{8}}
+A finite abelian group $A$ with $8A=0$ is isomorphic to $(\Z/8)^h\times(\Z/4)^a\times
+(\Z/2)^u$ for unique integers $h,a,u\ge0$. We call $(h,a,u)$ the \emph{profile} of $A$.
+Profiles add under direct sums, and
+\begin{equation}\label{eq:profile}
+|A|=2^{3h+2a+u},\qquad \dim_{\F_2}A/2A=h+a+u,\qquad |4A|=2^h .
+\end{equation}
+Hence $A$ is determined by the three numbers $|A|$, $\dim_{\F_2}A/2A$ and $|4A|$.
+
+\begin{lemma}\label{lem:H}
+Let $G$ be a connected graph and $v$ a vertex.
+\begin{enumerate}
+\item[(a)] The following are equivalent: $8\Jac(G)=0$; the matrix $H=8L_v^{-1}$ is
+integral; for all vertices $p,q$ there is $z\in\Z^V$ with $Lz=8(e_p-e_q)$.
+\item[(b)] $\dim_{\F_2}\Jac(G)/2\Jac(G)=\dim_{\F_2}\ker(L\bmod 2)-1$.
+\item[(c)] If $8\Jac(G)=0$, then the number of factors $\Z/8$ of $\Jac(G)$ is the rank
+of the matrix $H\bmod 2$ over $\F_2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $8\Jac(G)=0$ means $8\Z^{V\setminus v}\subseteq L_v\Z^{V\setminus v}$, that is,
+$L_v^{-1}(8e_x)$ is integral for all $x\ne v$. The third statement says that $8$
+annihilates the generators $e_p-e_q$ of $\Z^V_0/L\Z^V$.
+
+(b) The group $\Jac(G)/2\Jac(G)$ is the cokernel of the square matrix $L_v\bmod 2$, and
+its dimension is the nullity of that matrix. Extending a vector by $0$ at $v$ maps
+$\ker(L_v\bmod 2)$ into $\ker(L\bmod 2)$, because the rows of $L$ sum to zero. The image
+is a complement of the line spanned by $\one$.
+
+(c) Let $k=n-1$. Multiplication by $H$ induces an injective homomorphism
+$\Z^{k}/L_v\Z^{k}\to\Z^{k}/8\Z^{k}$, since $Hz\in8\Z^{k}$ if and only if
+$L_v^{-1}z\in\Z^k$. Its image $A'\cong\Jac(G)$ is the subgroup of $(\Z/8)^k$ generated by
+the columns of $H$. Multiplication by $4$ identifies $(\Z/8)^k/2(\Z/8)^k=\F_2^k$ with
+$4(\Z/8)^k$ and maps the span of the columns of $H\bmod2$ onto $4A'$. By
+\eqref{eq:profile} the latter has order $2^h$.
+\end{proof}
+
+\section{The Jacobians of the listed graphs}\label{sec:list}
+
+\begin{proposition}\label{prop:small}
+For $n\ge3$ we have $\Jac(C_n)\cong\Z/n$ and $\Jac(K_n)\cong(\Z/n)^{n-2}$. Moreover
+$\Jac(D)\cong\Z/2\times(\Z/8)^2$ and $\Jac(F)\cong(\Z/8)^2$.
+\end{proposition}
+
+\begin{proof}
+We use the presentation \eqref{eq:pres}.
+
+\emph{The cycle.} Let the vertices be $x_0,\dots,x_{n-1}$ in cyclic order, with root
+$x_0$, and write $g_i$ for the generator at $x_i$. The relations at $x_1,\dots,x_{n-2}$
+give successively $g_{i+1}=2g_i-g_{i-1}=(i+1)g_1$. The relation at $x_{n-1}$ then reads
+$2(n-1)g_1=(n-2)g_1$, that is, $ng_1=0$.
+
+\emph{The complete graph.} Let $g_1,\dots,g_{n-1}$ be the generators at the vertices
+other than the root and $s=g_1+\dots+g_{n-1}$. The relations are $ng_i=s$. Their sum is
+$s=0$, which may replace the last relation. Eliminating $g_{n-1}=-g_1-\dots-g_{n-2}$
+leaves the generators $g_1,\dots,g_{n-2}$ with the relations $ng_i=0$.
+
+\emph{The graph $D$.} Let $0,1,2,3$ be the vertices of $K_4$, with root $0$, and let
+$p_i$ be the generator at $i$, $t_i$ the generator at the subdivision vertex between $0$
+and $i$, and $y_{ij}=y_{ji}$ the generator at the subdivision vertex between $i$ and $j$,
+for $i,j\in\{1,2,3\}$. For $\{i,j,l\}=\{1,2,3\}$ the relations are
+\[
+2t_i=p_i,\qquad 2y_{ij}=p_i+p_j,\qquad 3p_i=t_i+y_{ij}+y_{il}.
+\]
+Eliminate $p_i=2t_i$ and replace $y_{ij}$ by $b_{ij}=y_{ij}-t_i-t_j$. With
+$s=t_1+t_2+t_3$ the relations become
+\[
+2b_{ij}=0,\qquad R_i:\ 4t_i-s-b_{ij}-b_{il}=0 .
+\]
+Since $R_1+R_2+R_3+2(b_{12}+b_{13}+b_{23})=s$, we may replace $R_3$ by $s=0$. Eliminate
+$t_3=-t_1-t_2$ by this relation, $b_{13}=4t_1-b_{12}$ by $R_1$ and $b_{23}=4t_2-b_{12}$
+by $R_2$. The generators $t_1,t_2,b_{12}$ remain, with the relations $2b_{12}=0$,
+$8t_1-2b_{12}=0$ and $8t_2-2b_{12}=0$.
+
+\emph{The graph $F$.} Let $0,1,2,3$ be the vertices of $K_4$, with root $0$, let the edge
+$01$ be replaced by the path $0,\alpha,\beta,1$ and the edge $23$ by the path
+$2,\gamma,\delta,3$. Write $g_x$ for the generator at $x$. The relations at
+$\alpha,\beta,\gamma,\delta$ are
+\[
+2g_\alpha=g_\beta,\qquad 2g_\beta=g_\alpha+g_1,\qquad 2g_\gamma=g_2+g_\delta,\qquad
+2g_\delta=g_\gamma+g_3,
+\]
+and they eliminate $g_\beta=2g_\alpha$, $g_1=3g_\alpha$, $g_\delta=2g_\gamma-g_2$ and
+$g_3=3g_\gamma-2g_2$. The relation $3g_1=g_\beta+g_2+g_3$ at the vertex $1$ becomes
+$g_2=3g_\gamma-7g_\alpha$ and eliminates $g_2$. The relations $3g_2=g_1+g_\gamma$ and
+$3g_3=g_1+g_\delta$ at the vertices $2$ and $3$ become
+\[
+8g_\gamma-24g_\alpha=0,\qquad 32g_\alpha-8g_\gamma=0 .
+\]
+Their sum is $8g_\alpha=0$, and then $8g_\gamma=0$.
+\end{proof}
+
+We turn to the chains. Let $\Gamma=\Ch{m}{e}$ and put
+\[
+\varepsilon_1=\iv{e\ge1},\qquad \varepsilon_m=\iv{e=2},\qquad
+\varepsilon_i=1\quad(1<i<m),\qquad \lambda_i=2+2\varepsilon_i .
+\]
+For $1\le i\le m$ let $E_i=e_{x_i}+e_{y_i}$ and $A_i=e_{x_i}-e_{y_i}$. A direct
+computation gives
+\begin{equation}\label{eq:chainL}
+L\Bigl(\sum_i c_iE_i\Bigr)=\sum_i 2\bigl((c_i-c_{i-1})+(c_i-c_{i+1})\bigr)E_i,
+\qquad LA_i=\lambda_iA_i ,
+\end{equation}
+where $c_0=c_1$ and $c_{m+1}=c_m$. In other words, on the span of the $E_i$ the Laplacian
+of $\Gamma$ is twice the Laplacian of the path with $m$ vertices.
+
+\begin{proposition}\label{prop:chain}
+For all $m\ge2$ and $e\in\{0,1,2\}$ the Jacobian of $\Ch{m}{e}$ is annihilated by $8$
+and is the group given in Table~\ref{tab:jac}.
+\end{proposition}
+
+\begin{proof}
+\emph{Annihilation by $8$.} Let $p\in\Lambda_i$ and $q\in\Lambda_j$ with $i\le j$. Then
+$e_p=\frac12(E_i+\sigma A_i)$ and $e_q=\frac12(E_j+\sigma'A_j)$ with signs
+$\sigma,\sigma'$, so that
+\[
+8(e_p-e_q)=4(E_i-E_j)+4\sigma A_i-4\sigma'A_j .
+\]
+Let $c_t=0$ for $t\le i$, $c_t=-2(t-i)$ for $i\le t\le j$ and $c_t=-2(j-i)$ for $t\ge j$.
+By \eqref{eq:chainL},
+\begin{equation}\label{eq:chainz}
+z=\sum_tc_tE_t+\frac{4\sigma}{\lambda_i}A_i-\frac{4\sigma'}{\lambda_j}A_j
+\qquad\text{satisfies}\qquad Lz=8(e_p-e_q),
+\end{equation}
+and $z$ is integral because $\lambda_i,\lambda_j\in\{2,4\}$. Hence $8\Jac(\Gamma)=0$ by
+Lemma~\ref{lem:H}(a).
+
+\emph{The order.} The vectors $E_i,A_i$ form a basis of $\R^V$. By \eqref{eq:chainL} the
+nonzero eigenvalues of $L$ are the $\lambda_i$ and the doubles of the $m-1$ nonzero
+eigenvalues of the Laplacian of the path. For a connected graph with $n$ vertices the
+product of the nonzero Laplacian eigenvalues is $n$ times the number of spanning trees
+\cite[Chapter~6]{Big93}; for the path this product is $m$. Therefore
+\[
+2m\,\tau(\Gamma)=2^{m-1}m\prod_{i=1}^m\lambda_i=2^{m-1}m\cdot4^{m-2}\cdot2^{2+e},
+\qquad |\Jac(\Gamma)|=\tau(\Gamma)=2^{3m-4+e}.
+\]
+
+\emph{The $2$-rank.} Let $r=\dim_{\F_2}\Jac(\Gamma)/2\Jac(\Gamma)$. For $z\in\F_2^V$ let
+$s_i=z(x_i)+z(y_i)$. Since every vertex has two neighbours in each adjacent layer, and
+the degrees are even except at the ends of the end edges, $z$ lies in $\ker(L\bmod2)$ if
+and only if
+\begin{equation}\label{eq:chains}
+s_2=\varepsilon_1s_1,\qquad s_{i-1}+s_{i+1}=0\ \ (1<i<m),\qquad s_{m-1}=\varepsilon_ms_m .
+\end{equation}
+The first two conditions give $s_i=s_1$ for odd $i$ and $s_i=\varepsilon_1s_1$ for even
+$i$. The last condition then allows $s_1=1$ exactly when $\varepsilon_1\varepsilon_m=1$
+for even $m$, and when $\varepsilon_1=\varepsilon_m$ for odd $m$. Given the $s_i$, there
+is one free coordinate in each layer. By Lemma~\ref{lem:H}(b),
+\[
+r=m-1+\delta,\qquad \delta=\iv{m\text{ even and }e=2}+\iv{m\text{ odd and }e\ne1}.
+\]
+
+\emph{The number of factors $\Z/8$.} Take $v=x_1$ and let $q\ne x_1$. The column of
+$H=8L_v^{-1}$ at $q$ is the restriction to $V\setminus v$ of $z_q-z_q(x_1)\one$, where
+$Lz_q=8(e_q-e_{x_1})$. By \eqref{eq:chainz}, with the roles of $p$ and $q$ exchanged, and
+since $A_t\equiv E_t$ and $4/\lambda_t\equiv\varepsilon_t$ modulo $2$, we have
+$z_q\equiv\varepsilon_1E_1+\varepsilon_jE_j\pmod 2$ for $q\in\Lambda_j$ with $j\ge2$. For
+$q=y_1$ we have $z_q=-(8/\lambda_1)A_1\equiv0$. Let $u_t$ be the restriction of $E_t$ to
+$V\setminus v$, for $2\le t\le m$, and $\sigma=u_2+\dots+u_m$, which is congruent modulo $2$ to the restriction
+of $E_1+\one$. Modulo $2$ the columns of $H$ are therefore $0$ and
+\[
+w_j=\varepsilon_ju_j+\varepsilon_1\sigma\qquad(2\le j\le m),
+\]
+and by Lemma~\ref{lem:H}(c) the number $h$ of factors $\Z/8$ is the rank of
+$w_2,\dots,w_m$. The vectors $u_2,\dots,u_m$ are linearly independent.
+\begin{itemize}
+\item If $e=0$, then $w_j=u_j$ for $j<m$ and $w_m=0$, so $h=m-2$.
+\item If $e=1$, then $w_m=\sigma$ and $w_j=u_j+\sigma$ for $j<m$, so the $w_j$ span all
+$u_t$ and $h=m-1$.
+\item If $e=2$, then $w_j=u_j+\sigma$ for all $j$ and $\sum_jw_j=m\sigma$. If $m$ is odd,
+then $\sigma$ and hence all $u_t$ lie in the span, and $h=m-1$. If $m$ is even, then
+$\sum_jw_j=0$, while $w_2,\dots,w_{m-1}$ are linearly independent, and $h=m-2$.
+\end{itemize}
+
+\emph{The group.} Let $(h,a,u)$ be the profile. By \eqref{eq:profile},
+$a=(3m-4+e)-r-2h$ and $u=r-h-a$. Inserting the values of $r$ and $h$ gives the profiles
+$(m-2,1,0)$ and $(m-2,0,2)$ for $e=0$ and $m$ even or odd, $(m-1,0,0)$ for $e=1$, and
+$(m-2,2,0)$ and $(m-1,0,1)$ for $e=2$ and $m$ even or odd.
+\end{proof}
+
+\section{Integral potentials at a vertex of maximum degree}\label{sec:potentials}
+
+In Sections~\ref{sec:potentials}--\ref{sec:three} we fix the following notation.
+
+\begin{quote}
+$B$ is a $2$-connected graph on at least three vertices with $8\Jac(B)=0$, and $v$ is a
+vertex of maximum degree $d$. We put $N=N(v)$ and $U=V\setminus(\{v\}\cup N)$, and call
+$N$ the \emph{boundary} and $U$ the \emph{interior}. The matrix $H=8L_v^{-1}$ is integral
+by Lemma~\ref{lem:H}, and $M=H[N,N]$ is its principal submatrix on $N$.
+\end{quote}
+
+For $i\in N$ let $f_i\colon V\to\Z$ be given by $f_i(x)=H_{xi}$ for $x\ne v$ and
+$f_i(v)=0$. Thus $M_{ij}=f_i(j)=f_j(i)$.
+
+\begin{lemma}\label{lem:f}
+Let $i\in N$.
+\begin{enumerate}
+\item[(a)] $Lf_i=8e_i-8e_v$; in particular $f_i$ is harmonic outside $\{i,v\}$.
+\item[(b)] $1\le f_i(x)\le M_{ii}-1$ for all $x\notin\{i,v\}$.
+\item[(c)] $\sum_{j\in N}f_j(x)=8$ for all $x\ne v$.
+\item[(d)] $\sum_{xy\in E}(f_i(x)-f_i(y))^2=8M_{ii}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) For $x\ne v$ this is $L_vH=8I$, and the value at $v$ follows because the entries of
+$Lf_i$ sum to zero.
+
+(b) Let $S$ be the set where $f_i$ attains its maximum. By (a), $(Lf_i)(v)<0$, so
+$v\notin S$. If $x\in S$ and $x\ne i$, then $f_i$ is harmonic at $x$ and all neighbours of
+$x$ lie in $S$. Since $B-i$ is connected, this would give $v\in S$. Hence $S=\{i\}$. In
+the same way the minimum is attained only at $v$, using that $B-v$ is connected. The claim
+follows since $f_i$ is integer-valued and $f_i(v)=0$.
+
+(c) The rows of $L$ sum to zero, so $L_v\one$ is the indicator vector of $N$. Applying $H$
+gives $\sum_{j\in N}H_{xj}=8$.
+
+(d) By (a), $f_i\T Lf_i=8f_i(i)-8f_i(v)=8M_{ii}$.
+\end{proof}
+
+By (b) and (c) the matrix $M$ is a symmetric matrix of positive integers with all row
+sums $8$, whose diagonal entries are strictly larger than the other entries of their rows.
+
+\begin{lemma}\label{lem:deg}
+We have $d\le7$, and if $d=7$ then $B\cong K_8$. If $d\le6$, then $3\le M_{ii}\le9-d$ for
+all $i\in N$.
+\end{lemma}
+
+\begin{proof}
+Row $i$ of $M$ consists of $M_{ii}\ge2$ and $d-1$ entries between $1$ and $M_{ii}-1$, and
+it sums to $8$. Hence $M_{ii}\le9-d$ and $d\le7$. If $M_{ii}=2$, then $d=7$.
+
+Let $d=7$. Then $M_{ii}=2$ for all $i\in N$, and by Lemma~\ref{lem:f}(b), $f_i$ takes the
+value $1$ at all vertices other than $i$ and $v$. Harmonicity at such a vertex $x$ reads
+$\deg(x)=\sum_{y\sim x}f_i(y)=\deg(x)+\iv{x\sim i}-\iv{x\sim v}$, so $x\sim i$ if and only
+if $x\sim v$. Applied to $x\in N$ and all $i$, this shows that $\{v\}\cup N$ is a set of
+$8$ pairwise adjacent vertices. Each of them has degree $7$, the maximum degree, so they
+have no further neighbours, and $B=K_8$.
+\end{proof}
+
+A \emph{component} will always mean a connected component of the subgraph $B[U]$ induced
+on the interior. A component $K$ \emph{touches} $i\in N$ if some vertex of $K$ is adjacent
+to $i$. Since $B$ is connected, the vertices of $K$ are not adjacent to $v$ and $B$ has no
+cut vertex, every component touches at least two elements of $N$.
+
+Order the rows and columns of $L_v$ by $N,U$ and write
+\[
+L_v=\begin{pmatrix}L_N&-C\T\\-C&R\end{pmatrix},\qquad P=R^{-1}C ,
+\]
+so that $C_{xi}=\iv{x\sim i}$ for $x\in U$, $i\in N$. The matrix $R$ is positive definite,
+and it is block diagonal with respect to the components. For $x\in U$ let $p_x=(p_{xi})_{i
+\in N}$ be the row of $P$ at $x$; for $i\in N$ we put $p_i=e_i\T$.
+
+\begin{lemma}\label{lem:harm}
+\begin{enumerate}
+\item[(a)] For each $i\in N$ the function $x\mapsto p_{xi}$ on $N\cup U$ is harmonic at
+every vertex of $U$.
+\item[(b)] For $x\in U$ the entries of $p_x$ are nonnegative and sum to $1$, and
+$p_{xi}>0$ if and only if the component of $x$ touches $i$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) For $b\in\R^N$ the vector $z=(b,Pb)$ satisfies $RPb-Cb=0$, which says that $z$ is
+harmonic at every vertex of $U$; recall that the vertices of $U$ are not adjacent to $v$.
+Moreover $Pb$ is the only vector with this property, since $R$ is invertible.
+
+(b) For $b=\one$ the constant function is harmonic, so $P\one=\one$. Let $b=e_i$ and let
+$K$ be a component. If $z$ attains its minimum over $K$ at $x$ and this minimum is at
+most $0$, then, the boundary values being nonnegative, all neighbours of $x$ have the
+same value; repeating the argument, $z$ is constant on $K$ and takes the same value at all
+boundary vertices touched by $K$. Hence $z\ge0$ on $K$, and if $z$ vanishes somewhere on
+$K$, then $K$ does not touch $i$. Conversely, if $K$ does not touch $i$, then $z=0$ on $K$
+by uniqueness.
+\end{proof}
+
+\begin{lemma}\label{lem:blockinv}
+\begin{enumerate}
+\item[(a)] $H[U,N]=PM$ and $H[U,U]=8R^{-1}+PMP\T$, and $8M^{-1}=L_N-C\T P$.
+\item[(b)] For $x\in U$ the vector $f(x)=(f_i(x))_{i\in N}$ equals $p_xM$. If $x,y\in U$
+lie in different components, then
+\begin{equation}\label{eq:mixed}
+p_xMp_y\T=H_{xy}\in\Z .
+\end{equation}
+\item[(c)] For distinct $i,j\in N$ let $c_{ij}=-8(M^{-1})_{ij}$. Then
+\begin{align}
+c_{ij}&=\iv{i\sim j}+\sum_{x\in U,\;x\sim i}p_{xj}, \label{eq:cond}\\
+\sum_{j\ne i}c_{ij}&=\deg(i)-1-\sum_{x\in U,\;x\sim i}p_{xi}. \label{eq:condsum}
+\end{align}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) is the formula for the inverse of a block matrix, the Schur complement of $R$ in
+$L_v$ being $L_N-C\T R^{-1}C$. (b) follows from (a), since $(R^{-1})_{xy}=0$ for $x,y$ in
+different components. In (c), \eqref{eq:cond} is the entry $(i,j)$ of $L_N-C\T P$. The
+diagonal entry of this matrix at $i$ is $\deg(i)-\sum_{x\sim i}p_{xi}$, and its rows sum
+to $1$ because the rows of $M$ sum to $8$. This gives \eqref{eq:condsum}.
+\end{proof}
+
+The numbers $c_{ij}$ are the conductances of the network on $N$ which is electrically
+equivalent to $B-v$. We shall use \eqref{eq:cond} and \eqref{eq:condsum} in the following
+form. All terms in \eqref{eq:cond} are nonnegative. If $c_{ij}<1$, then $i\not\sim j$. If
+$c_{ij}>0$ and $i\not\sim j$, then some component touches both $i$ and $j$. Finally
+\begin{equation}\label{eq:condbound}
+\sum_{j\ne i}c_{ij}\le\deg(i)-1\le d-1,
+\end{equation}
+and if the first inequality is an equality, then $i$ has no neighbour in $U$, and
+$c_{ij}=\iv{i\sim j}$ for all $j$.
+
+\section{The boundary matrix}\label{sec:boundary}
+
+By Lemma~\ref{lem:deg} we may assume $d\le6$. If $d=2$, then $B$ is a cycle, and $B$ is
+$C_4$ or $C_8$ by Proposition~\ref{prop:small}. In this section $3\le d\le6$. We put
+\[
+k=8-d,\qquad w_{ij}=M_{ij}-1\ge0\quad(i\ne j),\qquad \omega_i=\sum_{j\ne i}w_{ij}.
+\]
+Let $J$ be the all-ones matrix, $I$ the identity matrix and $L_w$ the matrix with diagonal
+entries $\omega_i$ and off-diagonal entries $-w_{ij}$. Since the rows of $M$ sum to $8$,
+we have $M_{ii}=9-d-\omega_i$ and
+\begin{equation}\label{eq:MX}
+M=J+X,\qquad X=kI-L_w .
+\end{equation}
+We say that the weights form a \emph{unit matching} if $\omega_i\le1$ for all $i$. Then the
+pairs $\{i,j\}$ with $w_{ij}=1$ are pairwise disjoint; we call them the \emph{matched
+pairs}, and the elements of $N$ in no matched pair the \emph{singletons}. The matched
+pairs and the sets $\{i\}$, $i$ a singleton, are the \emph{classes}.
+
+\begin{lemma}\label{lem:shapes}
+Either the weights form a unit matching, or $d=3$ and the entries $(M_{12},M_{13},M_{23})$
+of $M$ are, for a suitable numbering of $N$, one of $(3,1,1)$, $(1,2,2)$ and $(2,2,2)$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:deg}, $\omega_i=9-d-M_{ii}\le6-d$. This proves the claim for $d=5$ and
+$d=6$.
+
+Let $d=4$ and suppose $\omega_i=2$, so $M_{ii}=3$. The other entries of row $i$ are at
+most $2$ and sum to $5$, so they are $2,2,1$. The four edges at $v$ contribute
+$9+4+4+1=18$ to the sum in Lemma~\ref{lem:f}(d). By Lemma~\ref{lem:f}(a) the differences
+$f_i(i)-f_i(y)$ over the at most three neighbours $y\ne v$ of $i$ sum to $8-3=5$, so
+their squares sum to at least $25/3$. These edges are different from the edges at $v$,
+and $18+25/3>24=8M_{ii}$, a contradiction. Hence $\omega_i\le1$ for all $i$.
+
+Let $d=3$ and let $b\le c\le e'$ be the entries $M_{12},M_{13},M_{23}$ in increasing
+order. At the common index of the two entries $c,e'$ the diagonal entry is $8-c-e'>e'$,
+so $c+2e'\le7$. With $b\ge1$ the possibilities are $(1,1,1)$, $(1,1,2)$, $(1,1,3)$,
+$(1,2,2)$ and $(2,2,2)$. The first two are unit matchings.
+\end{proof}
+
+\begin{lemma}\label{lem:condmatch}
+Suppose that the pairs $\{i,j\}$ with $w_{ij}>0$ are pairwise disjoint and that
+$2w_{ij}<k$ for each of them. Then for distinct $i,j\in N$
+\[
+c_{ij}=\frac1k+\frac{8w_{ij}}{k(k-2w_{ij})}.
+\]
+\end{lemma}
+
+\begin{proof}
+For a pair $\pi=\{i,j\}$ with $w_\pi=w_{ij}>0$ let $\delta_\pi=e_i-e_j$. Then
+$L_w=\sum_\pi w_\pi\delta_\pi\delta_\pi\T$, and the vectors $\one$ and $\delta_\pi$ are
+pairwise orthogonal. By \eqref{eq:MX}, $M\one=8\one$, $M\delta_\pi=(k-2w_\pi)\delta_\pi$,
+and $M$ acts as $k$ on the orthogonal complement of these vectors. Hence
+\[
+M^{-1}=\frac1kI-\frac1{8k}J+\sum_\pi\Bigl(\frac1{k-2w_\pi}-\frac1k\Bigr)
+\frac{\delta_\pi\delta_\pi\T}{2},
+\]
+and the claim is $-8$ times the entry $(i,j)$ of this matrix.
+\end{proof}
+
+\begin{lemma}\label{lem:excl}
+\begin{enumerate}
+\item[(a)] If $d=5$, there are no matched pairs.
+\item[(b)] If $d=3$, then $(M_{12},M_{13},M_{23})\ne(3,1,1)$.
+\item[(c)] If $d=3$ and $(M_{12},M_{13},M_{23})=(1,2,2)$, then $B\cong\Ch{2}{1}$.
+\item[(d)] If $d=3$ and $(M_{12},M_{13},M_{23})=(2,2,2)$, then $B\cong\Ch{2}{2}=K_4$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Here $k=3$. If $\{i,j\}$ is a matched pair, then by Lemma~\ref{lem:condmatch},
+$c_{ij}=3$ and $c_{il}=1/3$ for the three other $l$. Their sum is $4=d-1$, so by
+\eqref{eq:condbound} all $c_{il}$ are $0$ or $1$, a contradiction.
+
+(b) Here $k=5$ and $w_{12}=2$, so $c_{12}=1/5+16/5>2=d-1$, contradicting
+\eqref{eq:condbound}.
+
+(c) We have
+\[
+M=\begin{pmatrix}5&1&2\\1&5&2\\2&2&4\end{pmatrix},\qquad
+8M^{-1}=\begin{pmatrix}2&0&-1\\0&2&-1\\-1&-1&3\end{pmatrix},
+\]
+so $c_{13}=c_{23}=1$ and $c_{12}=0$. By \eqref{eq:condbound} the vertex $3$ is adjacent to
+$1$ and $2$ and has no neighbour in $U$. Since $c_{12}=0$, no component touches both $1$
+and $2$. As every component touches two elements of $N$, the interior is empty, and
+$1\not\sim2$. Hence $B$ is $K_4$ minus an edge.
+
+(d) Here $M=2I+2J$ and $8M^{-1}=4I-J$, so $c_{ij}=1$ for all $i\ne j$. By
+\eqref{eq:condbound} the vertices of $N$ are pairwise adjacent and have no neighbours in
+$U$, so $B=K_4$.
+\end{proof}
+
+From now on we assume that the weights form a unit matching, and that there are no matched
+pairs if $d=5$; by Lemmas~\ref{lem:shapes} and~\ref{lem:excl} this is the only case that
+remains. Then $X$ is a nonnegative integer matrix with $X_{ij}=1$ for matched pairs,
+$X_{ij}=0$ for $i,j$ in different classes, $X_{ii}=k-1$ if $i$ is matched and $X_{ii}=k$
+if $i$ is a singleton. There are at least two classes, since $d\ge3$ and a class has at most two elements. By Lemma~\ref{lem:condmatch},
+\begin{equation}\label{eq:cclass}
+c_{ij}=\begin{cases}
+\dfrac1k & \text{if $i$ and $j$ lie in different classes},\\[2ex]
+\dfrac1k+\dfrac8{k(k-2)} & \text{if $\{i,j\}$ is a matched pair}.
+\end{cases}
+\end{equation}
+For $x\in U$ we have, by Lemma~\ref{lem:blockinv}(b) and since the entries of $p_x$ sum
+to $1$,
+\begin{equation}\label{eq:fX}
+f_j(x)=1+(p_xX)_j\qquad(j\in N).
+\end{equation}
+
+\begin{proposition}\label{prop:cross}
+\begin{enumerate}
+\item[(a)] A component that touches an element of a matched pair touches both.
+\item[(b)] If the component of $x\in U$ touches $j$, then $f_j(x)\ge2$.
+\item[(c)] There is exactly one component $T$ that touches more than one class. It touches
+every class. Every $i\in N$ has exactly one neighbour $x_i$ in $T$, and
+\begin{equation}\label{eq:xi}
+p_{x_i,j}=\frac1k\qquad\text{for all $j$ outside the class of $i$.}
+\end{equation}
+\item[(d)] Every component other than $T$ touches exactly the two elements of one matched
+pair. Two elements of $N$ in different classes are not adjacent.
+\item[(e)] $d\le4$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Let $\{i,j\}$ be a matched pair and let $x$ lie in a component that touches $i$ but
+not $j$. Then $p_{xj}=0$ and $(p_xX)_j=p_{xi}$, and $0<p_{xi}<1$ because the component
+touches at least two elements of $N$. By \eqref{eq:fX}, $f_j(x)$ is not an integer.
+
+(b) By Lemma~\ref{lem:harm}(b), $(p_xX)_j\ge p_{xj}X_{jj}>0$, and this number is an
+integer by \eqref{eq:fX}.
+
+(c) Let $Q\ne Q'$ be classes, $i\in Q$ and $j\in Q'$. By \eqref{eq:cclass},
+$0<c_{ij}<1$, so $i\not\sim j$ and some component $K$ touches $i$ and $j$. Let $x\in K$ be
+a neighbour of $i$. By (a), $K$ touches all of $Q'$, and by \eqref{eq:cond} and
+\eqref{eq:cclass}, $p_{xl}\le c_{il}=1/k$ for all $l\in Q'$. The column of $X$ at $j$ is
+supported on $Q'$ and sums to $k$, so by (b)
+\[
+1\le(p_xX)_j=\sum_{l\in Q'}p_{xl}X_{lj}\le\frac1k\cdot k=1 .
+\]
+Hence $p_{xl}=1/k$ for all $l\in Q'$. In particular $p_{xj}=c_{ij}$, and by
+\eqref{eq:cond} no other neighbour $x'\in U$ of $i$ has $p_{x'j}>0$. Therefore
+\begin{equation}\label{eq:unique}
+\begin{minipage}{0.86\textwidth}
+$K$ is the only component touching both $Q$ and $Q'$, the vertex $i$ has exactly one
+neighbour $x$ in $K$, and $p_{xl}=1/k$ for all $l\in Q'$.
+\end{minipage}
+\end{equation}
+
+Call a component \emph{crossing} if it touches more than one class. Suppose that a
+singleton $i$ is touched by two crossing components $K_1\ne K_2$. By \eqref{eq:unique}
+they touch no common class other than $\{i\}$. Let $x\in K_1$ be adjacent to an element of
+another class touched by $K_1$; then $p_{xi}=1/k$ by \eqref{eq:unique}. Let $y\in K_2$.
+Since $X$ vanishes between different classes and $X_{ii}=k$,
+\[
+p_xMp_y\T=1+p_xXp_y\T=1+k\,p_{xi}p_{yi}=1+p_{yi},
+\]
+which is not an integer because $0<p_{yi}<1$. This contradicts \eqref{eq:mixed}. Hence
+every singleton is touched by exactly one crossing component, and that component touches
+every class, since for every other class some component touches both.
+
+If there is a singleton, let $T$ be the crossing component touching it. If there is none,
+then $d=4$ and there are exactly two classes, and we let $T$ be the component touching
+both. In either case $T$ touches every class, and by \eqref{eq:unique} it is the only
+crossing component. The remaining statements are \eqref{eq:unique} applied to $K=T$.
+
+(d) A component other than $T$ touches one class and at least two elements of $N$. The
+second statement was shown in the proof of (c).
+
+(e) Let $x\in T$. By (b) and (c), $f_j(x)\ge2$ for all $j\in N$, and by
+Lemma~\ref{lem:f}(c), $2d\le8$.
+\end{proof}
+
+\section{Maximum degree four}\label{sec:four}
+
+In this section $d=4$, so $k=4$, and the weights form a unit matching. We keep the
+notation of Proposition~\ref{prop:cross}.
+
+\begin{lemma}\label{lem:local}
+\begin{enumerate}
+\item[(a)] There is exactly one vertex $v'\ne v$ with $N(v')=N(v)$.
+\item[(b)] The set $N(v)$ is the disjoint union of two sets $S_1,S_2$ of two vertices such
+that each $S\in\{S_1,S_2\}$, $S=\{s,s'\}$, is of one of the following types:
+\begin{enumerate}
+\item[$(\alpha)$] $N(s)=N(s')=\{v,v'\}$;
+\item[$(\beta)$] $N(s)=\{v,v',s'\}$ and $N(s')=\{v,v',s\}$;
+\item[$(\gamma)$] $N(s)=N(s')=\{v,v',y,y'\}$ for two distinct vertices $y,y'\in
+U\setminus\{v'\}$.
+\end{enumerate}
+\item[(c)] No connected component of $B-\{v,v'\}$ meets both $S_1$ and $S_2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $x\in T$. By Proposition~\ref{prop:cross}(b),(c) and Lemma~\ref{lem:f}(c),
+$f(x)=(2,2,2,2)$. Since the columns of $M$ sum to $8$, the vector $\frac14\one\T$ is a
+solution of $pM=(2,2,2,2)$, and it is the only one. Hence $p_x=\frac14\one\T$ for all
+$x\in T$. Let $x\in T$ be adjacent to some vertex of $N$. By Lemma~\ref{lem:harm}(a),
+$p_x$ is the average of the vectors $p_y$ over the neighbours $y$ of $x$. Those in $U$ lie
+in $T$ and contribute $\frac14\one\T$, so the unit vectors $e_j\T$ of the neighbours
+$j\in N$ of $x$ average to $\frac14\one\T$. Thus $x$ is adjacent to all four vertices of
+$N$. As $\deg(x)\le4$, $x$ has no neighbour in $T$, and since $T$ is connected,
+$T=\{x\}$. We put $v'=x$. Any vertex $v''\ne v$ with $N(v'')=N(v)$ lies in $U$ and in a
+component touching all classes, so $v''\in T$. This proves (a).
+
+Let $\{i,j\}$ be a matched pair. By \eqref{eq:cclass}, $c_{ij}=5/4$. Let $Y$ be a
+component other than $T$ touching $i$ and $j$, and $x\in Y$. Then $p_{xi}+p_{xj}=1$ and,
+by \eqref{eq:fX}, $f_i(x)=1+3p_{xi}+p_{xj}=2+2p_{xi}$, so $p_{xi}=p_{xj}=\frac12$. By
+Proposition~\ref{prop:cross}(d) the neighbours of $x$ in $N$ are among $i,j$, and by
+harmonicity of $p$ as above, $x$ is adjacent to both $i$ and $j$ or to neither. By
+\eqref{eq:cond}, in which $v'$ contributes $\frac14$,
+\[
+\frac54=\iv{i\sim j}+\frac14+\frac12\,\bigl|\{x\in U\setminus\{v'\}:x\sim i\}\bigr| .
+\]
+Hence either $i\sim j$, and $i,j$ have no neighbours in $U$ other than $v'$, or
+$i\not\sim j$, and $i$ and $j$ have exactly two neighbours in $U\setminus\{v'\}$, which
+are the same for both. By Proposition~\ref{prop:cross}(d), $i$ and $j$ have no further
+neighbours in $N$. So $\{i,j\}$ is of type $(\beta)$ or $(\gamma)$.
+
+A singleton $i$ has no neighbour in $N$ and exactly one neighbour in $U$, namely $v'$, by
+Proposition~\ref{prop:cross}(c),(d). The number of singletons is even. We let the matched
+pairs be sides and group the singletons into further sides, which are of type $(\alpha)$.
+This proves (b).
+
+(c) In $B-\{v,v'\}$ there are no edges between different classes, and every component of
+$B[U]$ other than $T=\{v'\}$ has neighbours in only one class. Hence every connected
+component of $B-\{v,v'\}$ meets only one class.
+\end{proof}
+
+\begin{proposition}\label{prop:four}
+If $d=4$, then $B\cong\Ch{m}{e}$ for some $m\ge3$ and $e\in\{0,1,2\}$.
+\end{proposition}
+
+\begin{proof}
+Lemma~\ref{lem:local} applies to every vertex of degree $4$. Call a set $\{w,w'\}$ of two
+vertices of degree $4$ with $N(w)=N(w')$ a \emph{centre}; then $w\not\sim w'$, and by
+Lemma~\ref{lem:local}(a) every vertex of degree $4$ lies in exactly one centre. The sets
+$S_1,S_2$ of Lemma~\ref{lem:local}(b) for $w$ are the \emph{sides} of the centre.
+
+\emph{Claim.} Let $\{w,w'\}$ be a centre, $S$ one of its sides, and $K$ the union of the
+connected components of $B-\{w,w'\}$ that meet $S$. Then $K$ is the disjoint union of sets
+$L_1=S,L_2,\dots,L_q$ of two vertices, for some $q\ge1$, such that, with
+$L_0=\{w,w'\}$, the edges of $B$ with at least one end in $K$ are the four edges between
+$L_{t-1}$ and $L_t$ for $1\le t\le q$ and possibly the edge joining the two vertices of
+$L_q$.
+
+We prove the claim by induction on $|K|$. If $S$ is of type $(\alpha)$ or $(\beta)$, then
+$K=S$ and the claim holds with $q=1$. Let $S=\{s,s'\}$ be of type $(\gamma)$, with
+$N(s)=N(s')=\{w,w',y,y'\}$. Then $S$ is a centre. Consider its side containing $w$, and
+suppose it is $\{w,y^\circ\}$ with $y^\circ\in\{y,y'\}$. It is not of type $(\alpha)$ or
+$(\beta)$ because $\deg(w)=4$. If it were of type $(\gamma)$, then $N(y^\circ)=N(w)$ with
+$y^\circ\notin\{w,w'\}$, contradicting Lemma~\ref{lem:local}(a). Hence the sides of $S$
+are $\{w,w'\}$ and $S'=\{y,y'\}$.
+
+Let $K'$ be the union of the connected components of $B-S$ that meet $S'$. By
+Lemma~\ref{lem:local}(c), applied to the centre $S$, $K'$ contains neither $w$ nor $w'$.
+We show $K'=K\setminus S$. A connected component of $B-S$ meeting $S'$ is a connected
+subgraph of $B-\{w,w'\}$ containing a vertex of $S'$, which is adjacent to $s$; hence it
+lies in $K$. Conversely let $z\in K\setminus S$ and take a path from $z$ to $S$ in
+$B-\{w,w'\}$. The vertex before the first vertex of $S$ on this path is a neighbour of
+$S$ outside $S\cup\{w,w'\}$, so it lies in $S'$, and the path up to this vertex avoids
+$S$. Hence $z\in K'$.
+
+Thus $|K'|=|K|-2$, and by induction the claim holds for the centre $S$, its side $S'$ and
+$K'$. Together with $N(s)=N(s')=\{w,w'\}\cup S'$ this gives the claim for $K$, with
+$L_1=S$ and $L_{t+1}$ the $t$-th set of $K'$.
+
+Now let $\{v,v'\}$ be the centre containing $v$, with sides $S_1,S_2$, and let $K_1,K_2$
+be the corresponding sets of the claim. Since $B$ is connected, every connected component
+of $B-\{v,v'\}$ contains a neighbour of $v$ or $v'$, so $V=\{v,v'\}\cup K_1\cup K_2$, and
+$K_1\cap K_2=\emptyset$ by Lemma~\ref{lem:local}(c). By the claim, $B$ is a chain whose
+layers are the sets of $K_1$ in reverse order, $\{v,v'\}$, and the sets of $K_2$.
+\end{proof}
+
+\section{Maximum degree three}\label{sec:three}
+
+In this section $d=3$, so $k=5$, and the weights form a unit matching: either there is no
+matched pair and $M=J+5I$, or there is one matched pair. By \eqref{eq:cclass} all $c_{ij}$
+are less than $1$, so no two vertices of $N$ are adjacent. By
+Proposition~\ref{prop:cross}(b),(c) and Lemma~\ref{lem:f}(c),
+\begin{equation}\label{eq:rows3}
+\text{for $x\in T$ the entries of $f(x)$ are integers $\ge2$ with sum $8$.}
+\end{equation}
+
+\begin{proposition}\label{prop:F}
+If $d=3$ and there is a matched pair, then $B\cong F$.
+\end{proposition}
+
+\begin{proof}
+Let $N=\{1,2,3\}$ with matched pair $\{2,3\}$. Then
+\[
+M=\begin{pmatrix}6&1&1\\1&5&2\\1&2&5\end{pmatrix},\qquad
+c_{12}=c_{13}=\frac15,\qquad c_{23}=\frac{11}{15}.
+\]
+By Proposition~\ref{prop:cross}(c),(d) the singleton $1$ has exactly the neighbours $v$
+and $x_1$.
+
+\emph{The vertices $2$ and $3$ have degree $3$.} Suppose $\deg(2)=2$, so
+$N(2)=\{v,x_2\}$. Then $2M_{22}-f_2(x_2)=8$ by Lemma~\ref{lem:f}(a), so $f_2(x_2)=2$.
+But $f_2$ is harmonic at $x_2$. One neighbour of $x_2$ is the vertex $2$, where $f_2=5$,
+and the at most two other neighbours are different from $v$, so $f_2\ge1$ there. Hence
+the average of $f_2$ over the neighbours of $x_2$ is at least $7/3$, a contradiction. The same argument applies to $3$.
+
+Hence $2$ has a neighbour $y_2\in U\setminus T$ and $3$ has a neighbour
+$y_3\in U\setminus T$. By Proposition~\ref{prop:cross}(d) their components touch $2$ and
+$3$, and since $2$ has only one neighbour outside $T\cup\{v\}$, there is exactly one
+component $Y\ne T$. It contains $y_2$ and $y_3$, and these are the only vertices of $Y$
+with a neighbour in $N$.
+
+\emph{The values on $Y$ and $T$.} For $y\in Y$ we have $p_{y2}+p_{y3}=1$ and, by
+\eqref{eq:fX}, $f_2(y)=2+3p_{y2}$. Since $0<p_{y2}<1$,
+\begin{equation}\label{eq:thirds}
+p_{y2}\in\{\tfrac13,\tfrac23\}\qquad(y\in Y).
+\end{equation}
+Let $x\in T$ and $y\in Y$. By \eqref{eq:mixed} the number
+$p_xMp_y\T=f_3(x)+p_{y2}(f_2(x)-f_3(x))$ is an integer, so $f_2(x)\equiv f_3(x)\pmod 3$.
+By \eqref{eq:rows3} both lie in $\{2,3,4\}$, so they are equal, and
+\[
+f(x)\in\{(4,2,2),\,(2,3,3)\}\qquad(x\in T).
+\]
+By \eqref{eq:fX}, $f_1(x)=1+5p_{x1}$. By \eqref{eq:xi}, $p_{x_1,1}=\frac35$ and
+$p_{x_2,1}=p_{x_3,1}=\frac15$, so $f(x_1)=(4,2,2)$ and $f(x_2)=f(x_3)=(2,3,3)$. In
+particular $x_1\notin\{x_2,x_3\}$, and $x_1$ is not adjacent to $2$ or $3$.
+
+\emph{The component $T$.} Consider $f_1$, which takes the values $6,1,1$ at the vertices
+$1,2,3$ and the values $4$ and $2$ on $T$, and is harmonic on $T$. Since $T$ is connected
+and both values occur, there is an edge $xz$ in $T$ with $f_1(x)=4$ and $f_1(z)=2$. By
+harmonicity $x$ has a neighbour with value greater than $4$; this can only be the vertex
+$1$, so $x=x_1$. The neighbours of $z$ other than $x_1$ lie in $T\cup\{2,3\}$, and by
+harmonicity their values sum to $2\deg(z)-4$. Since $f_1$ is $1$ at the vertices $2,3$
+and at least $2$ on $T$, and $\deg(z)\le3$, this forces $N(z)=\{x_1,2,3\}$. Hence
+$z=x_2=x_3$. Now $1$, $2$, $3$ have no neighbours in $T$
+other than $x_1$ and $z$, and $z$ has no neighbours in $T$ other than $x_1$. If $T$ had a
+further vertex, $x_1$ would be a cut vertex of $B$. Hence $T=\{x_1,z\}$.
+
+\emph{The component $Y$.} Since $f_2(z)=f_3(z)$ and $M$ is symmetric in the indices $2,3$,
+we have $p_{z2}=p_{z3}$, and both are $\frac25$ because $p_{z1}=\frac15$. By
+\eqref{eq:cond}, $\frac{11}{15}=c_{23}=p_{z3}+p_{y_2,3}$, so $p_{y_2,3}=\frac13$ and
+$p_{y_2,2}=\frac23$. In the same way $p_{y_3,2}=\frac13$. In particular $y_2\ne y_3$. The
+function $y\mapsto p_{y2}$ is harmonic on $Y$ with value $1$ at the vertex $2$ and $0$ at
+the vertex $3$, and by \eqref{eq:thirds} it takes only the values $\frac13$ and $\frac23$
+on $Y$. Since $Y$ is connected, it has an edge $yy'$ with values $\frac23$ at $y$ and
+$\frac13$ at $y'$. Then $y$ has a neighbour with a value greater than $\frac23$, which
+must be the vertex $2$, so $y=y_2$; similarly $y'=y_3$. A further vertex of $Y$ with
+value $\frac23$ has only neighbours with value $\frac23$ in $Y$, so the set of these
+vertices would be separated from the rest of $B$ by $y_2$; similarly for the value
+$\frac13$ and $y_3$. Hence $Y=\{y_2,y_3\}$.
+
+\emph{Conclusion.} The vertices of $B$ are $v,1,2,3,x_1,z,y_2,y_3$ and the edges are
+\[
+v1,\ 1x_1,\ x_1z;\qquad 2y_2,\ y_2y_3,\ y_33;\qquad v2,\ v3,\ z2,\ z3 .
+\]
+This is the complete graph on $\{v,z,2,3\}$ with the edges $vz$ and $23$ replaced by paths
+of length $3$, that is, $F$.
+\end{proof}
+
+\begin{proposition}\label{prop:D}
+If $d=3$ and there is no matched pair, then $B\cong D$.
+\end{proposition}
+
+\begin{proof}
+Here $M=J+5I$ and all classes are singletons. By Proposition~\ref{prop:cross}(c),(d),
+$U=T$ and $N(i)=\{v,x_i\}$ for $i\in N=\{1,2,3\}$. By \eqref{eq:fX}, $f(x)=\one\T+5p_x$
+for $x\in T$.
+
+By \eqref{eq:rows3} every vertex of $T$ is of one of the following \emph{types}: type
+$V_i$, where $f_i(x)=4$ and the other two entries are $2$, or type $U_{ij}=U_{ji}$, where
+$f_i(x)=f_j(x)=3$ and the third entry is $2$. By \eqref{eq:xi} the vertex $x_i$ is of type
+$V_i$; hence $x_1,x_2,x_3$ are distinct, and they are the only vertices of $T$ with a
+neighbour in $N$. We use that each $f_j$ is harmonic on $T$, that $f_j(j)=6$ and that
+$f_j(i)=1$ for $i\in N$, $i\ne j$.
+
+\emph{The vertex $x_i$ is the only vertex of type $V_i$.} A vertex $x\ne x_i$ of type
+$V_i$ has all its neighbours in $T$, where $f_i\le4$; so all its neighbours are of type
+$V_i$. Then the vertices of type $V_i$ other than $x_i$ would be separated from the rest
+of $B$ by $x_i$.
+
+\emph{Neighbours of a vertex of type $U_{ij}$.} Let $x$ be of type $U_{ij}$ and
+$\{i,j,l\}=\{1,2,3\}$. Its neighbours lie in $T$, where $f_l\ge2=f_l(x)$, so they all
+have $f_l=2$. Hence every neighbour of $x$ is of type $U_{ij}$ or is $x_i$ or $x_j$.
+
+\emph{Neighbours of $x_i$.} Let $j\ne i$. The neighbour $i$ of $x_i$ has $f_j(i)=1$, and
+the other neighbours lie in $T$, where $f_j\ge2=f_j(x_i)$. By harmonicity, exactly one
+neighbour of $x_i$ in $T$ has $f_j=3$ and the others have $f_j=2$. A neighbour of
+$x_i$ in $T$ is not of type $V_i$ by the first step, not of type $V_j$ or $V_l$, where
+$f_j$ or $f_l$ equals $4$, and not of type $U_{jl}$ by the second step. So the neighbours
+of $x_i$ in $T$ are of types $U_{ij}$ and $U_{il}$. Hence $x_i$ has
+exactly one neighbour $m_{ij}$ of type $U_{ij}$ and exactly one neighbour $m_{il}$ of type
+$U_{il}$, and no other neighbours in $T$.
+
+\emph{Conclusion.} The neighbours of $m_{ij}$ are $x_i$, with $f_i=4$, possibly $x_j$,
+with $f_i=2$, and vertices of type $U_{ij}$, with $f_i=3=f_i(m_{ij})$. By harmonicity
+$m_{ij}\sim x_j$, so $m_{ij}=m_{ji}$. Any further vertex of type $U_{ij}$ has neighbours
+only of type $U_{ij}$ or equal to $m_{ij}$, since $x_i$ and $x_j$ have no other neighbour
+of this type; so these vertices would be separated from the rest of $B$ by $m_{ij}$. Hence
+$T=\{x_1,x_2,x_3,m_{12},m_{13},m_{23}\}$ and $N(m_{ij})=\{x_i,x_j\}$. Thus $B$ is the
+complete graph on $\{v,x_1,x_2,x_3\}$ with every edge subdivided once.
+\end{proof}
+
+\section{Proofs of the theorems}\label{sec:proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:graphs}]
+By Lemma~\ref{lem:blocks}, $\Jac(G)$ is the direct sum of the Jacobians of the blocks of
+$G$, and $8\Jac(G)=0$ if and only if the Jacobian of every block is annihilated by $8$.
+The Jacobians of the listed graphs are annihilated by $8$ and are given in
+Table~\ref{tab:jac}, by Propositions~\ref{prop:small} and~\ref{prop:chain}.
+
+Conversely, let $B$ be a block of $G$ other than $K_2$ with $8\Jac(B)=0$, and let $d$ be
+its maximum degree. If $d=2$, then $B$ is a cycle $C_n$ with $n\mid8$, so $B$ is $C_4$ or
+$C_8$. If $d\ge3$, then $d\le7$, and $B=K_8$ if $d=7$, by Lemma~\ref{lem:deg}. For
+$3\le d\le6$, either $d=3$ and $B$ is $\Ch{2}{1}$ or $\Ch{2}{2}$, by
+Lemmas~\ref{lem:shapes} and~\ref{lem:excl}, or Proposition~\ref{prop:cross} applies and
+$d\le4$. Then $B$ is a chain if $d=4$, by Proposition~\ref{prop:four}, and $B$ is $F$ or
+$D$ if $d=3$, by Propositions~\ref{prop:F} and~\ref{prop:D}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:groups}]
+For a profile $(h,a,u)$ call $2h-u$ its \emph{defect}; it is additive under direct sums.
+
+\emph{Necessity.} Let $G$ be a graph with Jacobian $(\Z/8)^h\times(\Z/4)^a\times
+(\Z/2)^u$. By Theorem~\ref{thm:graphs} every block of $G$ is in Table~\ref{tab:jac}. The
+last column of the table shows that the defect of every block is $0$ or at least $2$: for
+the chains, $2m-4$ with $m$ even and $2m-6$ with $m$ odd are even and nonnegative, and
+$2m-2\ge2$ and $2m-3\ge3$ for odd $m\ge3$. Hence $2h-u$ is a sum of integers each of which
+is $0$ or at least $2$, so $2h-u\ge0$ and $2h-u\ne1$.
+
+\emph{Sufficiency.} Let $u\le2h$ and $u\ne2h-1$, and write $u=2t+\epsilon$ with
+$\epsilon\in\{0,1\}$. If $\epsilon=0$, then $t\le h$; if $\epsilon=1$, then $u\le2h-3$ and
+$t\le h-2$. Take
+\[
+a\ \text{copies of }C_4,\qquad h-t-2\epsilon\ \text{copies of }C_8,\qquad
+t\ \text{copies of }K_{2,4}=\Ch{3}{0},\qquad \epsilon\ \text{copies of }D,
+\]
+and identify one vertex of each copy to a single vertex; if there are no copies at all,
+take the graph with one vertex. The result is a connected simple graph with these blocks.
+Their profiles are $(0,1,0)$, $(1,0,0)$, $(1,0,2)$ and $(2,0,1)$, so by
+Lemma~\ref{lem:blocks} the profile of its Jacobian is
+$(h-t-2\epsilon+t+2\epsilon,\;a,\;2t+\epsilon)=(h,a,u)$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:known}]
+Both parts are special cases of Theorem~\ref{thm:groups}.
+\end{proof}
+
+\begin{remark}
+The graph $D$ in the construction may be replaced by the chain $\Ch{3}{2}$, which has the
+same Jacobian $\Z/2\times(\Z/8)^2$ and only six vertices. The graphs constructed in the
+proof have cycle rank $|E|-|V|+1=h+a+u$, which is the smallest possible value, since the
+Jacobian of a graph of cycle rank $g$ is generated by $g$ elements \cite{BHN97}.
+\end{remark}
+
+\begin{remark}\label{rem:odd}
+The hypothesis $8\Jac(G)=0$ cannot be replaced by a hypothesis on the $2$-primary part of
+$\Jac(G)$. Let $G$ consist of two vertices $0$ and $y$ joined by six paths of length $2$
+and one path of length $3$; it is $2$-connected. Let $g_1,\dots,g_6$ be the generators at
+the middle vertices of the short paths and $g,g'$ those at the inner vertices of the long
+path, in the order from $0$. With root $0$, the relations \eqref{eq:pres} give $g'=2g$,
+$g_y=3g$, $2g_i=g_y$, and at $y$, after subtracting the others,
+$g+g_1+\dots+g_6=0$. In terms of $t=g_1-g$ and $d_i=g_i-g_1$ they become $g=2t$,
+$2d_i=0$ and $20t+d_2+\dots+d_6=0$, so that
+\[
+\Jac(G)\cong(\Z/2)^4\times\Z/40 .
+\]
+The $2$-primary part of this group is $\Z/8\times(\Z/2)^4$, which violates the
+inequality $u\le2h$ of Theorem~\ref{thm:groups}.
+\end{remark}
+
+\subsection*{Acknowledgments}
+The authors extend special thanks to Luca Labardini, who was instrumental in the original
+architecture of the AI research agent cosecant.ai.
+
+\begin{thebibliography}{GJRWW18}
+
+\bibitem[BHN97]{BHN97}
+R. Bacher, P. de la Harpe and T. Nagnibeda, \emph{The lattice of integral flows and the
+lattice of integral cuts on a finite graph}, Bull. Soc. Math. France \textbf{125} (1997),
+167--198.
+
+\bibitem[BN07]{BN07}
+M. Baker and S. Norine, \emph{Riemann--Roch and Abel--Jacobi theory on a finite graph},
+Adv. Math. \textbf{215} (2007), 766--788.
+
+\bibitem[Big93]{Big93}
+N. Biggs, \emph{Algebraic Graph Theory}, 2nd ed., Cambridge University Press, Cambridge,
+1993.
+
+\bibitem[Big99]{Big99}
+N. L. Biggs, \emph{Chip-firing and the critical group of a graph}, J. Algebraic Combin.
+\textbf{9} (1999), 25--45.
+
+\bibitem[GJRWW18]{GJRWW18}
+L. Gaudet, D. Jensen, D. Ranganathan, N. Wawrykow and T. Weisman, \emph{Realization of
+groups with pairing as Jacobians of finite graphs}, Ann. Comb. \textbf{22} (2018),
+781--801; \texttt{arXiv:1410.5144v2}.
+
+\bibitem[Lor08]{Lor08}
+D. Lorenzini, \emph{Smith normal form and Laplacians}, J. Combin. Theory Ser. B
+\textbf{98} (2008), 1271--1300.
+
+\bibitem[Nif26]{Nif26}
+A. Nifa, \emph{Homocyclic Jacobians of planar biconnected graphs}, preprint, 2026,
+\url{https://zenodo.org/records/22859833}.
+
+\bibitem[MM26]{Jac8Lean}
+S. Mani and P. Mittal, \emph{Lean formalization of ``Jacobians of simple graphs of
+exponent dividing eight''}, 2026, \url{https://github.com/cosecantai/graph-jacobian}.
+
+\end{thebibliography}
+
+\end{document}
