@@ -213,13 +213,22 @@ $k_H$ with the property of \cite[Theorem~6]{GJRWW18} is $k_H=2h$.
 \end{corollary}
 
 Part~(a) contains \cite[Theorem~5]{GJRWW18} and the three groups of
-\cite[Proposition~35]{GJRWW18}.
+\cite[Proposition~35]{GJRWW18}. The case $h=1$, $a=0$ of part~(b) states that
+$\Z/8\times(\Z/2)^k$ is the Jacobian of a simple graph exactly when $k\in\{0,2\}$; this
+answers the first question of Research Project~4 of Glass and Kaplan \cite{GK20}, and was
+obtained independently by He \cite{He26}.
 
 The chains $\Ch{m}{1}$ are $2$-connected and have Jacobian $(\Z/8)^{m-1}$. Hence
 $2$-connected graphs can have Jacobian $(\Z/8)^k$ with $k$ arbitrarily large, in contrast
-with \cite[Conjecture~36]{GJRWW18}. This was observed by Nifa \cite{Nif26}, who
+with \cite[Conjecture~36]{GJRWW18}. This was observed by Nifa \cite{Nif26a}, who
 constructed for every $r\ge1$ a $2$-connected simple planar graph with $2r+2$ vertices,
 $4r+1$ edges and Jacobian $(\Z/8)^r$; the graph $\Ch{r+1}{1}$ has these parameters.
+Nifa \cite{Nif26b} also showed that for every $b\le7$ there are only finitely many
+$2$-connected simple graphs whose Jacobian has exponent at most $b$, determined them, and
+showed that this fails for $b=8$. In particular the $2$-connected simple graphs whose
+Jacobian is annihilated by $4$ are $C_4$ and $K_4$, from which Corollary~\ref{cor:known}(a)
+also follows. Our results determine all graphs at the first exponent, $8$, where there are
+infinitely many.
 
 \subsection*{Method}
 Let $v$ be a vertex of $G$ and $L_v$ the Laplacian with the row and column of $v$ deleted.
@@ -1105,17 +1114,30 @@ L. Gaudet, D. Jensen, D. Ranganathan, N. Wawrykow and T. Weisman, \emph{Realizat
 groups with pairing as Jacobians of finite graphs}, Ann. Comb. \textbf{22} (2018),
 781--801; \texttt{arXiv:1410.5144v2}.
 
+\bibitem[GK20]{GK20}
+D. Glass and N. Kaplan, \emph{Chip-firing games and critical groups}, in: A Project-Based
+Guide to Undergraduate Research in Mathematics, Birkh\"auser/Springer, Cham, 2020,
+\url{https://doi.org/10.1007/978-3-030-37853-0_4}; \texttt{arXiv:1908.04395}.
+
+\bibitem[He26]{He26}
+Z. He, \emph{Which simple graphs realise a critical group of the form $C_8$ plus
+elementary $2$-torsion?}, preprint, 2026, \url{https://doi.org/10.5281/zenodo.25033054}.
+
 \bibitem[Lor08]{Lor08}
 D. Lorenzini, \emph{Smith normal form and Laplacians}, J. Combin. Theory Ser. B
 \textbf{98} (2008), 1271--1300.
 
-\bibitem[Nif26]{Nif26}
-A. Nifa, \emph{Homocyclic Jacobians of planar biconnected graphs}, preprint, 2026,
-\url{https://zenodo.org/records/22859833}.
-
 \bibitem[MM26]{Jac8Lean}
 S. Mani and P. Mittal, \emph{Lean formalization of ``Jacobians of simple graphs of
 exponent dividing eight''}, 2026, \url{https://github.com/cosecantai/graph-jacobian}.
+
+\bibitem[Nif26a]{Nif26a}
+A. Nifa, \emph{Homocyclic Jacobians of planar biconnected graphs}, preprint, 2026,
+\url{https://zenodo.org/records/22859833}.
+
+\bibitem[Nif26b]{Nif26b}
+A. Nifa, \emph{Finiteness thresholds and surface bounds for graph Jacobians}, preprint,
+2026, \url{https://doi.org/10.5281/zenodo.23622186}.
 
 \end{thebibliography}
 
